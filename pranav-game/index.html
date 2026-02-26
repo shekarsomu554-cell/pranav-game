@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Flappy Zookram 175</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Bebas+Neue&display=swap"
+        rel="stylesheet">
+  <script type="module" crossorigin src="./assests/index-sB0oYeQs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assests/index-DMZ6s9om.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <div id="ui-layer">
+            <div id="start-screen" class="screen">
+                <h1 class="game-title"></h1>
+                <p class="subtitle">Press SPACE or TAP to FLY</p>
+                <div class="character-preview">
+                    <img src="./assests/custom-player.jpg" alt="Player" id="preview-img" onerror="this.style.display='none'">
+                    <div style="display:flex;flex-direction:column;margin-left:12px;">
+                        <label for="imgInput" style="color:#fff; font-size:12px; margin-bottom:6px;">Upload local image</label>
+                        <input id="imgInput" type="file" accept="image/*" style="width:160px;">
+                    </div>
+                    <div id="placeholder-orb"
+                        style="width: 60px; height: 60px; background: white; border-radius: 50%; box-shadow: 0 0 20px #f6ff00;">
+                    </div>
+                </div>
+                <button id="start-btn">START GAME</button>
+            </div>
+
+            <div id="score-board" class="hidden">            <div id="score-board" class="hidden"></div>
+                <div class="score-container">
+                    <span class="label"
+                        style="color: #fff700; font-weight: 900; letter-spacing: 1px; margin-bottom: 2px;">Greek Model</span>
+                    <span class="label">SCORE</span>
+                    <span id="current-score">0</span>
+                </div>
+            </div>
+
+            <div id="game-over-screen" class="screen hidden">
+                <div class="game-over-content">
+                    <h2 class="game-over-title">Ala choodaku neeku ivvanu</h2>
+                    <div class="gif-container">
+                        <img id="gameOverGif" src="./afterout.gif" alt="Game Over" class="game-over-gif">
+                        <video id="gameOverVideo" class="game-over-video" style="display:none; max-width:100%; height:auto;" playsinline muted loop>
+                            <source src="./assests/custom-gameover.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                    <div class="final-stats">
+                        <div class="stat">
+                            <span class="label">SCORE</span>
+                            <span id="final-score">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">BEST</span>
+                            <span id="best-score">0</span>
+                        </div>
+                    </div>
+                    <button id="restart-btn">TRY AGAIN</button>
+                </div>
+            </div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+    </div>
+    <script>
+        const img = document.getElementById('preview-img');
+        const orb = document.getElementById('placeholder-orb');
+        if (img) {
+            img.onload = () => { if (orb) orb.style.display = 'none'; };
+        }
+
+        // runtime upload: read local image and notify game code
+        (function() {
+            const input = document.getElementById('imgInput');
+            if (!input) return;
+            input.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    if (img) img.src = dataUrl;
+                    // make available globally and notify game script
+                    window.__customPlayerImage = dataUrl;
+                    try {
+                        window.dispatchEvent(new CustomEvent('playerImageUpdate', { detail: dataUrl }));
+                    } catch (err) {}
+                };
+                reader.readAsDataURL(file);
+            });
+        })();
+    </script>
+</body>
+
+</html>
